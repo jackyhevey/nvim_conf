@@ -18,3 +18,54 @@ if vim.fn.has("mac") == 1 then
 end
 vim.keymap.set({ "i", "x", "n", "s", "t" }, "<c-`>", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })
 vim.keymap.set("n", "<leader>fs", "<cmd>e " .. vim.fn.stdpath('config') .. "/init.lua<CR>", { desc = "edit nvim config", noremap = true, silent = true })
+
+vim.keymap.set("n", "q", function()
+  local closeable_filetypes = {
+    "help",
+    "qf",
+    "trouble", -- 你已有的
+    "crunner",
+    "snacks_picker_list",
+    -- "NvimTree",
+    -- "neo-tree",
+    -- "oil",
+    -- "lir",
+    -- "toggleterm",
+    -- "lazyterm",
+    -- "spectre_panel",
+    -- "aerial",
+    -- "Outline",
+    -- "neogitstatus",
+    -- "lazygit",
+    -- "startify",
+    -- "dashboard",
+    -- "alpha",
+    -- "packer",
+    -- "mason",
+  }
+
+  -- 优先级 1：关闭浮动窗口
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.api.nvim_win_get_config(win).relative ~= "" then
+      local buf = vim.api.nvim_win_get_buf(win)
+      if
+        (vim.bo[buf].filetype == "noice" or vim.bo[buf].filetype == "markdown" or vim.bo[buf].filetype == "")
+        and vim.bo[buf].buftype == "nofile"
+      then
+        vim.api.nvim_input("hl")
+        return
+      end
+    end
+  end
+
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.tbl_contains(closeable_filetypes, vim.bo[buf].filetype) then
+      pcall(vim.api.nvim_buf_delete, buf, { force = true })
+      return
+    end
+  end
+
+  vim.defer_fn(function()
+    vim.api.nvim_feedkeys("q", "n", false)
+  end, 0)
+end, { desc = "Close help or crunner, else record macro q" })
