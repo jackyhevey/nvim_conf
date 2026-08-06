@@ -1,6 +1,6 @@
 local M = {}
 
-function M.setup()
+function M.setup(opts)
 	vim.notify("nvim_conf as plugin")
 end
 
