@@ -48,4 +48,45 @@ return {
 			},
 		},
 	},
+	{
+		"Bekaboo/dropbar.nvim",
+		event = "BufReadPost",
+		-- branch = "fix-enable-condition",
+		keys = {
+			{
+				mode = { "n" },
+				"[;",
+				function()
+					require("dropbar.api").goto_context_start()
+				end,
+				desc = "Go to start of current context",
+			},
+		},
+		opts = {
+			bar = {
+				sources = function(buf, _)
+					local sources = require("dropbar.sources")
+					local utils = require("dropbar.utils")
+					if vim.bo[buf].filetype == "markdown" then
+						return {
+							-- sources.path,
+							sources.markdown,
+						}
+					end
+					if vim.bo[buf].buftype == "terminal" then
+						return {
+							sources.terminal,
+						}
+					end
+					return {
+						-- sources.path,
+						utils.source.fallback({
+							sources.lsp,
+							sources.treesitter,
+						}),
+					}
+				end,
+			},
+		},
+	},
 }
