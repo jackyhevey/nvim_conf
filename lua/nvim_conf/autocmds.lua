@@ -67,7 +67,8 @@ vim.api.nvim_create_autocmd({ "BufReadPost" }, {
 })
 
 -- show line when line count less than 99
-vim.api.nvim_create_autocmd({ "WinEnter", "TextChanged", "TextChangedI" }, {
+vim.api.nvim_create_autocmd({ "BufWinEnter", "TextChanged", "TextChangedI" }, {
+	group = vim.api.nvim_create_augroup("LineNumberLimits", { clear = true }),
 	pattern = "*",
 	callback = function(args)
 		local bufnr = args.buf
