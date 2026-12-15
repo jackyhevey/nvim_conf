@@ -157,3 +157,8 @@ vim.keymap.set({ "i", "c" }, "<M-f>", "<C-Right>")
 vim.keymap.set("c", "<C-b>", "<Left>")
 vim.keymap.set("c", "<C-f>", "<Right>")
 vim.keymap.set("c", "<C-o>", "<C-f>")
+
+pcall(LazyVim.on_very_lazy, function()
+  vim.keymap.del("n", "<S-h>")
+  vim.keymap.del("n", "<S-l>")
+end)

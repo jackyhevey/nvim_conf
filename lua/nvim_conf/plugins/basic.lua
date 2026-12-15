@@ -43,6 +43,17 @@ return {
 		event = "BufReadPost",
 	},
 	{
+		"smoka7/hop.nvim",
+		vscode = true,
+		version = "*",
+		keys = {
+			{ "gw", mode = { "n", "x" }, "<CMD>HopWord<cr>", desc = "Jump Word" },
+		},
+		opts = {
+			keys = "etovxqpdygfblzhckisuran",
+		},
+	},
+	{
 		"folke/flash.nvim",
 		optional = true,
     -- stylua: ignore
