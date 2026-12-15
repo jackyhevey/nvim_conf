@@ -1,23 +1,87 @@
 -- stylua: ignore start
-if vim.fn.has("mac") == 1 then
-  vim.keymap.set({ "i", "x", "n", "s" }, "<D-s>", "<cmd>w<cr><esc>", { desc = "Save File", noremap = true, silent = true })
-  vim.keymap.set({ "i", "x", "n", "s" }, "<D-n>", "<cmd>enew<cr><esc>", { desc = "New Buffer", noremap = true, silent = true })
+vim.keymap.set({ "i", "x", "n", "s" }, "<D-s>", "<cmd>w<cr><esc>", { desc = "Save File", noremap = true, silent = true })
+vim.keymap.set({ "x", "n" }, "<leader>fw", "<cmd>w<cr><esc>", { desc = "Save File", noremap = true, silent = true })
+vim.keymap.set({ "x", "n" }, "<leader>bw", "<cmd>w<cr><esc>", { desc = "Save File", noremap = true, silent = true })
+vim.keymap.set({ "i", "x", "n", "s" }, "<D-n>", "<cmd>enew<cr><esc>", { desc = "New Buffer", noremap = true, silent = true })
 
-  local function delete_buffer_or_quit()
-      local bufs = vim.tbl_filter(function(buf)
-          return vim.bo[buf].buflisted
-      end, vim.api.nvim_list_bufs())
-
-      if #bufs == 1 then
-          vim.cmd("quit")
-      else
-          vim.cmd("bdelete")
-      end
-  end
-  vim.keymap.set({ "i", "x", "n", "s" }, "<D-w>", delete_buffer_or_quit, { desc = "Delete Current Buffer or Quit if last", noremap = true, silent = true, })
+local function delete_buffer_or_quit()
+    local bufs = vim.tbl_filter(function(buf)
+        return vim.bo[buf].buflisted
+    end, vim.api.nvim_list_bufs())
+    if #bufs == 1 then vim.cmd("quit") else vim.cmd("bdelete") end
 end
+vim.keymap.set({ "i", "x", "n", "s" }, "<D-w>", delete_buffer_or_quit, { desc = "Delete Current Buffer or Quit if last", noremap = true, silent = true, })
+vim.keymap.set({ "x", "n", }, "<leader>bq", delete_buffer_or_quit, { desc = "Delete Current Buffer or Quit if last", noremap = true, silent = true, })
+
 vim.keymap.set({ "i", "x", "n", "s", "t" }, "<c-`>", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })
-vim.keymap.set("n", "<leader>fs", "<cmd>e " .. vim.fn.stdpath('config') .. "/init.lua<CR>", { desc = "edit nvim config", noremap = true, silent = true })
+vim.keymap.set("x", "p", "pgvy", { desc = "Paste", noremap = true, silent = true })
+vim.keymap.set("x", "P", "Pgvy", { desc = "Paste", noremap = true, silent = true })
+vim.keymap.set('i', '<C-2>', '<C-@>', { noremap = true })
+vim.keymap.set({ "n", "t" }, "<C-`>", "<C-/>", { remap = true })
+vim.keymap.set({ "n", "t" }, "<D-j>", "<C-/>", { remap = true })
+
+vim.keymap.set("n", "<leader>s<CR>", function() Snacks.picker.resume() end, { desc = "Resume Picker", silent = true, nowait = true, remap = false, })
+
+vim.keymap.set("n", "<leader>xy", function()
+  local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+  local diags = vim.diagnostic.get(0, { lnum = lnum })
+  if #diags > 0 then
+    vim.fn.setreg("+", diags[1].message)
+  end
+end, { desc = "Copy diagnostic message" })
+
+local function get_current_nvim_config()
+	-- 1. 优先检查 -u 参数
+	local args = vim.v.argv
+	for i, arg in ipairs(args) do
+		if arg == "-u" and args[i + 1] then
+			return args[i + 1]
+		end
+	end
+
+	-- 2. 检查 $MYVIMRC 环境变量
+	local myvimrc = os.getenv("MYVIMRC")
+	if myvimrc and vim.uv.fs_stat(myvimrc) then
+		return myvimrc
+	end
+
+	-- 3. 检查默认配置路径
+	local config_dir = vim.fn.stdpath("config")
+	local candidates = {
+		config_dir .. "/init.lua",
+		config_dir .. "/init.vim",
+		config_dir .. "/lua/lazy.lua",
+		config_dir .. "/lua/plugins.lua",
+	}
+	for _, path in ipairs(candidates) do
+		local stat = vim.uv.fs_stat(path)
+		if stat and stat.type == "file" then
+			return path
+		end
+	end
+
+	return nil
+end
+
+vim.keymap.set("n", "<leader>fs", function()
+    local files = {
+        get_current_nvim_config(),
+        vim.fn.expand("~/.config/zellij/config.kdl"),
+        vim.fn.expand("~/.config/kitty/kitty.conf"),
+        vim.fn.expand("~/.config/alacritty/alacritty.toml"),
+    }
+    local existing = {}
+    for _, f in ipairs(files) do
+        local stat = vim.uv.fs_stat(f)
+        if stat and stat.type == "file" then
+            table.insert(existing, f)
+        end
+    end
+    if #existing > 0 then
+        vim.cmd(#existing > 1 and "args " .. table.concat(existing, " ") or "edit " .. existing[1])
+    end
+end, { desc = "打开配置文件", noremap = true, silent = true })
+
 
 local closeable_filetypes = {
   "help",
@@ -83,3 +147,13 @@ vim.keymap.set("n", "<Esc>", function()
   vim.cmd("noh")
   -- LazyVim.cmp.actions.snippet_stop()
 end, { desc = "Close help/crunner/float, else :noh" })
+
+vim.keymap.set("c", "<C-j>", "<C-n>", { remap = true })
+vim.keymap.set("c", "<C-k>", "<C-p>", { remap = true })
+vim.keymap.set({ "i", "c" }, "<C-a>", "<Home>")
+vim.keymap.set({ "i", "c" }, "<C-e>", "<End>")
+vim.keymap.set({ "i", "c" }, "<C-d>", "<Del>")
+vim.keymap.set({ "i", "c" }, "<M-f>", "<C-Right>")
+vim.keymap.set("c", "<C-b>", "<Left>")
+vim.keymap.set("c", "<C-f>", "<Right>")
+vim.keymap.set("c", "<C-o>", "<C-f>")
