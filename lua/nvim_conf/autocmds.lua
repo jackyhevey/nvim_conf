@@ -1,10 +1,16 @@
 vim.api.nvim_create_autocmd("TermOpen", {
 	group = vim.api.nvim_create_augroup("TerminalBufferKeymaps", { clear = true }),
 	pattern = "*",
-	callback = function(args)
-		local buf = args.buf
+	callback = function(event)
+		local buf = event.buf
+
+		-- 普通模式：q / Esc 关闭终端窗口
 		vim.keymap.set("n", "q", "<CMD>close<CR>", { buffer = buf, noremap = true })
 		vim.keymap.set("n", "<Esc>", "<CMD>close<CR>", { buffer = buf, noremap = true })
+
+		-- 终端模式：取消/覆盖 Ctrl-h / Ctrl-l，让它们传回终端本身
+		vim.keymap.set("t", "<C-h>", "<C-h>", { buffer = buf, remap = false })
+		vim.keymap.set("t", "<C-l>", "<C-l>", { buffer = buf, remap = false })
 	end,
 })
 
@@ -134,13 +140,3 @@ if os.getenv("SSH_TTY") == nil then
 		end,
 	})
 end
-
-vim.api.nvim_create_autocmd("TermOpen", {
-	group = vim.api.nvim_create_augroup("TerminalUnmapCtrlHLCtrlL", { clear = true }),
-	callback = function(event)
-		local buf = event.buf
-		-- 在这个 terminal buffer 里“取消/覆盖” Ctrl-h / Ctrl-l
-		vim.keymap.set("t", "<C-h>", "<C-h>", { buffer = buf, remap = false })
-		vim.keymap.set("t", "<C-l>", "<C-l>", { buffer = buf, remap = false })
-	end,
-})
