@@ -48,9 +48,13 @@ vim.api.nvim_create_autocmd({ "BufReadPost" }, {
 	pattern = { "*.rs", "*.py" }, -- 按你的语言改
 	callback = function()
 		local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-		local has_test = vim.iter(lines):any(function(l)
-			return l:match("%Stest%S")
-		end)
+		local has_test = false
+		for _, l in ipairs(lines) do
+			if string.match(l, "%Stest%S") then
+				has_test = true
+				break
+			end
+		end
 		if has_test then
 			local ok, neotest = pcall(require, "neotest")
 			if ok then
