@@ -1,7 +1,18 @@
--- auto save file when FocusLost
+vim.api.nvim_create_autocmd("TermOpen", {
+	group = vim.api.nvim_create_augroup("TerminalBufferKeymaps", { clear = true }),
+	pattern = "*",
+	callback = function(args)
+		local buf = args.buf
+		vim.keymap.set("n", "q", "<CMD>close<CR>", { buffer = buf, noremap = true })
+		vim.keymap.set("n", "<Esc>", "<CMD>close<CR>", { buffer = buf, noremap = true })
+	end,
+})
+
 vim.api.nvim_create_autocmd("FocusLost", {
+	group = vim.api.nvim_create_augroup("AutoSaveOnFocusLost", { clear = true }),
 	callback = function(event)
 		local buf = event.buf
+
 		-- 🚫 过滤不该保存的 buffer
 		if
 			vim.bo[buf].buftype ~= ""
@@ -17,17 +28,31 @@ vim.api.nvim_create_autocmd("FocusLost", {
 			return
 		end
 
-		-- 💾 安全写入
-		vim.api.nvim_buf_call(buf, function()
-			vim.schedule(function()
+		-- 💾 安全写入：延迟执行前先校验 buffer 仍有效，再在 buf 上下文里写入
+		vim.schedule(function()
+			if not vim.api.nvim_buf_is_valid(buf) then
+				return
+			end
+			if not vim.bo[buf].modified then
+				return
+			end
+			vim.api.nvim_buf_call(buf, function()
 				vim.cmd("silent! write")
 			end)
 		end)
 	end,
 })
 
--- update todo when file open from file picker and :edit
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("RustFormatOptions", { clear = true }),
+	pattern = "rust",
+	callback = function()
+		vim.opt.formatoptions = vim.opt.formatoptions - "o"
+	end,
+})
+
 vim.api.nvim_create_autocmd({ "BufReadPost" }, {
+	group = vim.api.nvim_create_augroup("TodoCommentsHighlightOnRead", { clear = true }),
 	callback = function()
 		if vim.bo[0].filetype == "" or vim.bo[0].buftype ~= "" then
 			return
@@ -43,8 +68,27 @@ vim.api.nvim_create_autocmd({ "BufReadPost" }, {
 	end,
 })
 
--- show output when it is a test
+vim.api.nvim_create_autocmd("WinEnter", {
+	group = vim.api.nvim_create_augroup("FloatingReadonlyCloseKeys", { clear = true }),
+	callback = function()
+		local buf = vim.api.nvim_get_current_buf()
+		local win = vim.api.nvim_get_current_win()
+		local config = vim.api.nvim_win_get_config(win)
+
+		if
+			config.relative ~= ""
+			and (vim.bo[buf].filetype == "" and vim.bo[buf].filetype ~= "snacks_dashboard" or vim.bo[buf].filetype == "markdown")
+			and vim.bo[buf].buftype == "nofile"
+			and (vim.bo[buf].readonly or not vim.bo[buf].modifiable)
+		then
+			vim.keymap.set("n", "<Esc>", "<CMD>close<CR>", { buffer = buf, noremap = true, silent = true })
+			vim.keymap.set("n", "q", "<CMD>close<CR>", { buffer = buf, noremap = true, silent = true })
+		end
+	end,
+})
+
 vim.api.nvim_create_autocmd({ "BufReadPost" }, {
+	group = vim.api.nvim_create_augroup("NeotestOutputOnTestFileRead", { clear = true }),
 	pattern = { "*.rs", "*.py" }, -- 按你的语言改
 	callback = function()
 		local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
@@ -79,5 +123,24 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "TextChanged", "TextChangedI" }, {
 		if line_count > 99 then
 			vim.opt_local.number = false
 		end
+	end,
+})
+
+if os.getenv("SSH_TTY") == nil then
+	vim.api.nvim_create_autocmd("FocusGained", {
+		group = vim.api.nvim_create_augroup("TrimClipboardOnFocusGained", { clear = true }),
+		callback = function()
+			vim.fn.setreg("+", vim.trim(vim.fn.getreg("+")))
+		end,
+	})
+end
+
+vim.api.nvim_create_autocmd("TermOpen", {
+	group = vim.api.nvim_create_augroup("TerminalUnmapCtrlHLCtrlL", { clear = true }),
+	callback = function(event)
+		local buf = event.buf
+		-- 在这个 terminal buffer 里“取消/覆盖” Ctrl-h / Ctrl-l
+		vim.keymap.set("t", "<C-h>", "<C-h>", { buffer = buf, remap = false })
+		vim.keymap.set("t", "<C-l>", "<C-l>", { buffer = buf, remap = false })
 	end,
 })
