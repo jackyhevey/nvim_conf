@@ -57,22 +57,22 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-vim.api.nvim_create_autocmd({ "BufReadPost" }, {
-	group = vim.api.nvim_create_augroup("TodoCommentsHighlightOnRead", { clear = true }),
-	callback = function()
-		if vim.bo[0].filetype == "" or vim.bo[0].buftype ~= "" then
-			return
-		end
-
-		local ok, hl = pcall(require, "todo-comments.highlight")
-		if ok and hl and hl.attach then
-			-- 延迟一点执行，等 treesitter 初始化完成
-			vim.schedule(function()
-				hl.update()
-			end)
-		end
-	end,
-})
+-- vim.api.nvim_create_autocmd({ "BufReadPost" }, {
+-- 	group = vim.api.nvim_create_augroup("TodoCommentsHighlightOnRead", { clear = true }),
+-- 	callback = function()
+-- 		if vim.bo[0].filetype == "" or vim.bo[0].buftype ~= "" then
+-- 			return
+-- 		end
+--
+-- 		local ok, hl = pcall(require, "todo-comments.highlight")
+-- 		if ok and hl and hl.attach then
+-- 			-- 延迟一点执行，等 treesitter 初始化完成
+-- 			vim.schedule(function()
+-- 				hl.update()
+-- 			end)
+-- 		end
+-- 	end,
+-- })
 
 vim.api.nvim_create_autocmd("WinEnter", {
 	group = vim.api.nvim_create_augroup("FloatingReadonlyCloseKeys", { clear = true }),
