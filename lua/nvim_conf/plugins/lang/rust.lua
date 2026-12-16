@@ -5,7 +5,7 @@ return {
 	-- LSP for Cargo.toml
 	{
 		"Saecki/crates.nvim",
-		event = { "BufRead Cargo.toml" },
+		-- event = { "BufRead Cargo.toml" },
 		opts = {
 			completion = {
 				crates = {
@@ -56,10 +56,17 @@ return {
 				default_settings = {
 					-- rust-analyzer language server configuration
 					["rust-analyzer"] = {
+						check = {
+							command = "clippy",
+						},
 						rustfmt = {
-							extraArgs = { "--config", "unstable_features=true,format_code_in_doc_comments=true" },
+							extraArgs = {
+								"--config",
+								"unstable_features=true,format_code_in_doc_comments=true,max_width=120,single_line_if_else_max_width=20",
+							},
 						},
 						inlayHints = {
+							discriminantHints = { enable = "always" },
 							rangeExclusiveHints = {
 								enable = true,
 							},
