@@ -15,6 +15,15 @@ return {
 		},
 	},
 	{
+		"folke/snacks.nvim",
+    -- stylua: ignore
+		keys = {
+			{ "<D-b>", "<leader>fe", desc = "Explorer Snacks (root dir)", remap = true },
+			{ "<D-B>", "<leader>fE", desc = "Explorer Snacks (cwd)", remap = true },
+      { "<leader>bf", function() Snacks.picker.buffers() end, desc = "Buffers", },
+		},
+	},
+	{
 		"m4xshen/hardtime.nvim",
 		lazy = false,
 		dependencies = { "MunifTanjim/nui.nvim" },
